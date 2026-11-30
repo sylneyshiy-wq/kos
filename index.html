@@ -45,6 +45,14 @@ p{font-size:clamp(1rem,1.8vw,1.45rem);line-height:1.65;color:var(--muted)}
 .photo-grid img{width:100%;height:100%;object-fit:cover}
 @media(max-width:750px){.photo-grid{gap:8px}.photo-grid .photo-wrap{height:110px}.photo{min-height:150px}}
 
+/* Счётчик и плеер */
+.visitor-counter{position:fixed;top:18px;left:24px;z-index:10;color:#7f8a99;font-size:13px;background:#11151bcc;padding:6px 14px;border-radius:20px;border:1px solid #2a3540;backdrop-filter:blur(4px)}
+.visitor-counter b{color:var(--cyan)}
+.anthem-player{position:fixed;bottom:18px;left:24px;z-index:10;width:220px;background:#11151bdd;border-radius:16px;padding:10px 12px;border:1px solid #2a3540;backdrop-filter:blur(6px)}
+.anthem-player .label{font-size:11px;color:#7f8a99;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.anthem-player audio{width:100%;height:32px;opacity:.85;transition:opacity .2s}
+.anthem-player audio:hover{opacity:1}
+@media(max-width:750px){.visitor-counter{top:12px;left:12px;font-size:11px}.anthem-player{bottom:12px;left:12px;width:180px;padding:8px}}
 </style>
 </head>
 <body>
@@ -171,7 +179,21 @@ p{font-size:clamp(1rem,1.8vw,1.45rem);line-height:1.65;color:var(--muted)}
 <div class="footer"><span id="counter">1 / 14</span><div class="dots" id="dots"></div></div>
 <div class="nav"><button id="prev" aria-label="Назад">‹</button><button id="next" aria-label="Вперёд">›</button></div>
 <div class="progress" id="progress"></div>
+
+<!-- Счётчик посещений -->
+<div class="visitor-counter">👁 Посещений: <b id="visitorCount">...</b></div>
+
+<!-- Плеер с гимном (попытка прямого воспроизведения) -->
+<div class="anthem-player">
+  <div class="label">🎵 Гимн России</div>
+  <audio controls preload="none">
+    <source src="https://zvukion.com/uploads/files/gimn-rossii.mp3" type="audio/mpeg">
+    Ваш браузер не поддерживает аудио.
+  </audio>
+</div>
+
 <script>
+// --- Плеер презентации ---
 const slides=[...document.querySelectorAll('.slide')], dots=document.getElementById('dots');
 let current=0;
 slides.forEach((_,i)=>{const b=document.createElement('button');b.title=`Слайд ${i+1}`;b.onclick=()=>show(i);dots.appendChild(b)});
@@ -184,11 +206,18 @@ show(0);
 
 // Автопрокрутка каждые 3 секунды
 let autoplay = setInterval(() => show(current + 1), 3000);
-// Остановить при наведении курсора на презентацию
 document.querySelector('.deck').addEventListener('mouseenter', () => clearInterval(autoplay));
 document.querySelector('.deck').addEventListener('mouseleave', () => {
   autoplay = setInterval(() => show(current + 1), 3000);
 });
+
+// --- Счётчик посещений (CountAPI) ---
+const COUNTER_KEY = "cybersport_presentation_visits";
+const COUNTER_BASE = "https://countapi.mileshilliard.com/api/v1";
+fetch(`${COUNTER_BASE}/hit/${COUNTER_KEY}`)
+  .then(res => res.json())
+  .then(data => { document.getElementById('visitorCount').textContent = data.value; })
+  .catch(() => { document.getElementById('visitorCount').textContent = "—"; });
 </script>
 </body>
 </html>
